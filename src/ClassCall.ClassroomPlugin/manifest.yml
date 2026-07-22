@@ -1,0 +1,7 @@
+id: classcall.classroom
+name: ClassCall 教室端
+description: 通过局域网接收办公室叫号，并使用 ClassIsland 提醒 V2 显示遮罩与正文。
+entranceAssembly: "ClassCall.ClassroomPlugin.dll"
+apiVersion: 2.1.0.0
+version: 0.1.0.0
+author: LYN-luyuan-code

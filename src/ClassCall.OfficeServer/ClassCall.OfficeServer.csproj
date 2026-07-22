@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>ClassCall.OfficeServer</RootNamespace>
+    <AssemblyName>ClassCall.OfficeServer</AssemblyName>
+    <RuntimeIdentifiers>win-x64;osx-x64;osx-arm64;linux-x64</RuntimeIdentifiers>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.29" />
+    <!-- Microsoft.Data.Sqlite 8.x keeps a broad 2.1.x dependency. Pin the fixed
+         native SQLite bundle so publish output cannot resolve the vulnerable 2.1.6 binary. -->
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.12" />
+  </ItemGroup>
+
+  <!-- The server keeps its wire adapter isolated so the project also builds while
+       the shared protocol project is being generated in a parallel workstream. -->
+  <ItemGroup>
+    <ProjectReference Include="../ClassCall.Protocol/ClassCall.Protocol.csproj" />
+  </ItemGroup>
+
+  <!-- Production builds consume the Vite output without moving source files. -->
+  <ItemGroup Condition="Exists('../ClassCall.OfficeWeb/dist')">
+    <Content Include="../ClassCall.OfficeWeb/dist/**/*"
+             Link="wwwroot/%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

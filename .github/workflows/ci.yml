@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/ClassCall.OfficeWeb/package-lock.json
+
+      - name: Build WebUI
+        shell: pwsh
+        run: |
+          npm ci --prefix src/ClassCall.OfficeWeb
+          npm run typecheck --prefix src/ClassCall.OfficeWeb
+          npm run build --prefix src/ClassCall.OfficeWeb
+
+      - name: Restore .NET dependencies
+        run: dotnet restore ClassCall.sln
+
+      - name: Run tests
+        shell: pwsh
+        run: |
+          dotnet test tests/ClassCall.Protocol.Tests/ClassCall.Protocol.Tests.csproj -c Release --no-restore
+          dotnet test tests/ClassCall.OfficeServer.Tests/ClassCall.OfficeServer.Tests.csproj -c Release --no-restore
+
+      - name: Build release projects
+        shell: pwsh
+        run: |
+          dotnet build src/ClassCall.ClassroomPlugin/ClassCall.ClassroomPlugin.csproj -c Release --no-restore -warnaserror -p:GenerateHashSummary=false
+          dotnet build src/ClassCall.OfficeServer/ClassCall.OfficeServer.csproj -c Release --no-restore -warnaserror
+
+      - name: Audit NuGet dependencies
+        shell: pwsh
+        run: |
+          dotnet list src/ClassCall.ClassroomPlugin/ClassCall.ClassroomPlugin.csproj package --vulnerable --include-transitive
+          dotnet list src/ClassCall.OfficeServer/ClassCall.OfficeServer.csproj package --vulnerable --include-transitive

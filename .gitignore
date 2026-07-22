@@ -1,0 +1,35 @@
+# .NET
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+*.suo
+
+# Frontend
+node_modules/
+dist/
+.vite/
+coverage/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Local runtime data and secrets
+/data/
+*.db
+*.db-shm
+*.db-wal
+*.pfx
+*.p12
+*.pem
+*.key
+.env*
+!.env.example
+appsettings.Local.json
+
+# Build handoff
+release/
+*.cipx
